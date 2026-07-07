@@ -1,0 +1,73 @@
+import { api } from './client';
+import type {
+  Engine,
+  FindingDto,
+  FindingType,
+  ProjectDto,
+  ProjectProvider,
+  ScanStatusDto,
+  Severity,
+  TriageStatus,
+} from './types';
+
+export async function listProjects(): Promise<ProjectDto[]> {
+  const { data } = await api.get<ProjectDto[]>('/projects');
+  return data;
+}
+
+export interface CreateProjectInput {
+  name: string;
+  repoUrl?: string;
+  provider: ProjectProvider;
+  defaultBranch?: string;
+}
+
+export async function createProject(input: CreateProjectInput): Promise<ProjectDto> {
+  const { data } = await api.post<ProjectDto>('/projects', input);
+  return data;
+}
+
+export interface SubmitScanInput {
+  repoPath: string;
+  engines?: Engine[];
+}
+
+export async function submitScan(projectId: string, input: SubmitScanInput): Promise<{ scanId: string }> {
+  const { data } = await api.post<{ scanId: string }>(`/projects/${projectId}/scans`, input);
+  return data;
+}
+
+export async function getScanStatus(scanId: string): Promise<ScanStatusDto> {
+  const { data } = await api.get<ScanStatusDto>(`/scans/${scanId}`);
+  return data;
+}
+
+export async function listProjectScans(projectId: string): Promise<ScanStatusDto[]> {
+  const { data } = await api.get<ScanStatusDto[]>(`/projects/${projectId}/scans`);
+  return data;
+}
+
+export interface FindingFilters {
+  type?: FindingType;
+  severity?: Severity;
+  status?: TriageStatus;
+}
+
+export async function listScanFindings(scanId: string, filters: FindingFilters = {}): Promise<FindingDto[]> {
+  const { data } = await api.get<FindingDto[]>(`/scans/${scanId}/findings`, { params: filters });
+  return data;
+}
+
+export async function listProjectFindings(projectId: string): Promise<FindingDto[]> {
+  const { data } = await api.get<FindingDto[]>(`/projects/${projectId}/findings`);
+  return data;
+}
+
+export interface TriageInput {
+  status: TriageStatus;
+  note?: string;
+}
+
+export async function triageFinding(projectId: string, fingerprint: string, input: TriageInput): Promise<void> {
+  await api.post(`/projects/${projectId}/findings/${fingerprint}/triage`, input);
+}

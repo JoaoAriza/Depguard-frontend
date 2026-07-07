@@ -1,4 +1,5 @@
 export type Role = 'OWNER' | 'ADMIN' | 'MEMBER';
+export type Engine = 'DEPENDENCIES' | 'SECRETS';
 export type ProjectProvider = 'GITHUB' | 'GITLAB' | 'LOCAL';
 export type ScanStatus = 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
 export type FindingType = 'DEPENDENCY_VULN' | 'SECRET';
@@ -31,6 +32,7 @@ export interface ScanStatusDto {
   id: string;
   status: ScanStatus;
   partial: boolean;
+  createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
   /** JSON serializado: { components, vulnFindings, secretFindings, durationMillis } */

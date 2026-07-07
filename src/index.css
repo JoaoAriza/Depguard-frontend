@@ -1,23 +1,60 @@
 :root {
-  --text: #3a3a3a;
-  --text-muted: #6b6b6b;
-  --text-h: #16171d;
-  --bg: #fafafa;
-  --surface: #fff;
-  --border: #e2e2e5;
+  --text: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --text-h: #0b0b0b;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --border: #e1e0d9;
   --accent: #6a3bff;
   --accent-hover: #5a2fe0;
-  --danger: #d1373f;
-  --warning: #b7791f;
-  --ok: #2f9e44;
+
+  /* status palette (reserved — dataviz skill references/palette.md) */
+  --status-good: #0ca30c;
+  --status-good-bg: #e3f6e2;
+  --status-warning: #9a6300;
+  --status-warning-bg: #fdf1d6;
+  --status-serious: #b8461f;
+  --status-serious-bg: #fbe6dc;
+  --status-critical: #d03b3b;
+  --status-critical-bg: #fbe4e4;
+  --status-neutral: #52514e;
+  --status-neutral-bg: #ecebe7;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
   font: 15px/1.5 var(--sans);
   color: var(--text);
-  background: var(--bg);
+  background: var(--page);
   color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --text-h: #ffffff;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --border: #2c2c2a;
+    --accent: #9085e9;
+    --accent-hover: #a99ef0;
+
+    --status-good: #0ca30c;
+    --status-good-bg: #103310;
+    --status-warning: #fab219;
+    --status-warning-bg: #3a2c0a;
+    --status-serious: #ec835a;
+    --status-serious-bg: #3a2015;
+    --status-critical: #e66767;
+    --status-critical-bg: #3a1414;
+    --status-neutral: #c3c2b7;
+    --status-neutral-bg: #262623;
+
+    color-scheme: dark;
+  }
 }
 
 * {
@@ -106,7 +143,7 @@ label {
   flex-direction: column;
   gap: 4px;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 input, select, textarea {
@@ -145,11 +182,17 @@ button.secondary {
 }
 
 button.secondary:hover {
-  background: var(--bg);
+  background: var(--page);
+}
+
+button.danger {
+  background: var(--status-critical-bg);
+  color: var(--status-critical);
+  border: 1px solid transparent;
 }
 
 .error-text {
-  color: var(--danger);
+  color: var(--status-critical);
   font-size: 13px;
 }
 
@@ -173,26 +216,55 @@ th {
   letter-spacing: 0.04em;
 }
 
+tr:hover td {
+  background: var(--page);
+}
+
+/* Badges: status conveyed by an icon glyph + text label, never color alone. */
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.badge.severity-CRITICAL, .badge.severity-HIGH { background: #fbe4e4; color: var(--danger); }
-.badge.severity-MEDIUM { background: #fdf2df; color: var(--warning); }
-.badge.severity-LOW, .badge.severity-INFO { background: #e9edf5; color: #4a5a78; }
+.badge.status-good { background: var(--status-good-bg); color: var(--status-good); }
+.badge.status-warning { background: var(--status-warning-bg); color: var(--status-warning); }
+.badge.status-serious { background: var(--status-serious-bg); color: var(--status-serious); }
+.badge.status-critical { background: var(--status-critical-bg); color: var(--status-critical); }
+.badge.status-neutral { background: var(--status-neutral-bg); color: var(--status-neutral); }
 
-.badge.status-QUEUED, .badge.status-RUNNING { background: #e9edf5; color: #4a5a78; }
-.badge.status-DONE { background: #e3f6e3; color: var(--ok); }
-.badge.status-FAILED { background: #fbe4e4; color: var(--danger); }
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
 
-.badge.triage-OPEN { background: #e9edf5; color: #4a5a78; }
-.badge.triage-FALSE_POSITIVE { background: #f1f1f1; color: var(--text-muted); }
-.badge.triage-ACCEPTED_RISK { background: #fdf2df; color: var(--warning); }
-.badge.triage-FIXED { background: #e3f6e3; color: var(--ok); }
+.stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.stat-tile .value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile .label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
 
 .muted {
   color: var(--text-muted);
