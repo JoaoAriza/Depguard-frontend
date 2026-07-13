@@ -47,6 +47,7 @@ export interface FindingDto {
   /** VulnFinding ou SecretFinding do core, conforme `type` */
   detail: Record<string, unknown>;
   triageStatus: TriageStatus;
+  triageNote: string | null;
 }
 
 export interface ApiErrorBody {

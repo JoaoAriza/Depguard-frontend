@@ -105,13 +105,28 @@ export function ProjectDetailPage() {
 
   async function handleTriage(fingerprint: string, status: TriageStatus) {
     if (!projectId) return;
+    const current = findings?.find((f) => f.fingerprint === fingerprint);
     try {
-      await triageFinding(projectId, fingerprint, { status });
+      await triageFinding(projectId, fingerprint, { status, note: current?.triageNote ?? undefined });
       setFindings((prev) =>
         prev ? prev.map((f) => (f.fingerprint === fingerprint ? { ...f, triageStatus: status } : f)) : prev,
       );
     } catch (err) {
       setError(extractErrorMessage(err, 'Não foi possível atualizar a triagem.'));
+    }
+  }
+
+  async function handleTriageNote(fingerprint: string, note: string) {
+    if (!projectId) return;
+    const current = findings?.find((f) => f.fingerprint === fingerprint);
+    if (!current) return;
+    try {
+      await triageFinding(projectId, fingerprint, { status: current.triageStatus, note: note || undefined });
+      setFindings((prev) =>
+        prev ? prev.map((f) => (f.fingerprint === fingerprint ? { ...f, triageNote: note || null } : f)) : prev,
+      );
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Não foi possível salvar a nota.'));
     }
   }
 
@@ -221,7 +236,7 @@ export function ProjectDetailPage() {
                 </thead>
                 <tbody>
                   {findings.map((f) => (
-                    <FindingRow key={f.id} finding={f} onTriage={handleTriage} />
+                    <FindingRow key={f.id} finding={f} onTriage={handleTriage} onNoteSave={handleTriageNote} />
                   ))}
                 </tbody>
               </table>
@@ -244,9 +259,11 @@ function scanDuration(s: ScanStatusDto): string {
 function FindingRow({
   finding,
   onTriage,
+  onNoteSave,
 }: {
   finding: FindingDto;
   onTriage: (fingerprint: string, status: TriageStatus) => void;
+  onNoteSave: (fingerprint: string, note: string) => void;
 }) {
   return (
     <tr>
@@ -269,6 +286,17 @@ function FindingRow({
           <option value="ACCEPTED_RISK">Risco aceito</option>
           <option value="FIXED">Corrigido</option>
         </select>
+        <input
+          type="text"
+          defaultValue={finding.triageNote ?? ''}
+          placeholder="Nota (opcional)"
+          onBlur={(e) => {
+            if (e.target.value !== (finding.triageNote ?? '')) {
+              onNoteSave(finding.fingerprint, e.target.value);
+            }
+          }}
+          style={{ marginTop: 4, display: 'block', width: '100%' }}
+        />
       </td>
     </tr>
   );
