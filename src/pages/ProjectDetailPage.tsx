@@ -261,16 +261,13 @@ function FindingRow({
       </td>
       <td>
         <select
-          value=""
-          onChange={(e) => {
-            if (e.target.value) onTriage(finding.fingerprint, e.target.value as TriageStatus);
-          }}
+          value={finding.triageStatus}
+          onChange={(e) => onTriage(finding.fingerprint, e.target.value as TriageStatus)}
         >
-          <option value="">Marcar como…</option>
+          <option value="OPEN">Aberto</option>
           <option value="FALSE_POSITIVE">Falso positivo</option>
           <option value="ACCEPTED_RISK">Risco aceito</option>
           <option value="FIXED">Corrigido</option>
-          <option value="OPEN">Reabrir</option>
         </select>
       </td>
     </tr>
