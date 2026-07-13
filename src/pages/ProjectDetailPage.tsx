@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useParams } from 'react-router-dom';
 import {
   getScanStatus,
+  listOrgUsers,
   listProjectScans,
   listScanFindings,
   submitScan,
   triageFinding,
 } from '../api/resources';
 import { extractErrorMessage } from '../api/errors';
-import type { FindingDto, ScanStatusDto, Severity, TriageStatus } from '../api/types';
+import type { FindingDto, ScanStatusDto, Severity, TriageStatus, UserSummaryDto } from '../api/types';
 import { ScanStatusBadge, SeverityBadge, TriageStatusBadge } from '../components/Badges';
 
 const POLL_MS = 2000;
@@ -36,7 +37,16 @@ export function ProjectDetailPage() {
   const [typeFilter, setTypeFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [orgUsers, setOrgUsers] = useState<UserSummaryDto[]>([]);
   const pollTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    listOrgUsers()
+      .then(setOrgUsers)
+      .catch(() => {
+        /* seletor de responsável só fica vazio; não é um erro que trava a página */
+      });
+  }, []);
 
   const refreshScans = useCallback(async () => {
     if (!projectId) return;
@@ -107,7 +117,11 @@ export function ProjectDetailPage() {
     if (!projectId) return;
     const current = findings?.find((f) => f.fingerprint === fingerprint);
     try {
-      await triageFinding(projectId, fingerprint, { status, note: current?.triageNote ?? undefined });
+      await triageFinding(projectId, fingerprint, {
+        status,
+        note: current?.triageNote ?? null,
+        assigneeId: current?.triageAssigneeId ?? null,
+      });
       setFindings((prev) =>
         prev ? prev.map((f) => (f.fingerprint === fingerprint ? { ...f, triageStatus: status } : f)) : prev,
       );
@@ -121,12 +135,41 @@ export function ProjectDetailPage() {
     const current = findings?.find((f) => f.fingerprint === fingerprint);
     if (!current) return;
     try {
-      await triageFinding(projectId, fingerprint, { status: current.triageStatus, note: note || undefined });
+      await triageFinding(projectId, fingerprint, {
+        status: current.triageStatus,
+        note: note || null,
+        assigneeId: current.triageAssigneeId ?? null,
+      });
       setFindings((prev) =>
         prev ? prev.map((f) => (f.fingerprint === fingerprint ? { ...f, triageNote: note || null } : f)) : prev,
       );
     } catch (err) {
       setError(extractErrorMessage(err, 'Não foi possível salvar a nota.'));
+    }
+  }
+
+  async function handleTriageAssignee(fingerprint: string, assigneeId: string) {
+    if (!projectId) return;
+    const current = findings?.find((f) => f.fingerprint === fingerprint);
+    if (!current) return;
+    try {
+      await triageFinding(projectId, fingerprint, {
+        status: current.triageStatus,
+        note: current.triageNote ?? null,
+        assigneeId: assigneeId || null,
+      });
+      const assignee = orgUsers.find((u) => u.id === assigneeId);
+      setFindings((prev) =>
+        prev
+          ? prev.map((f) =>
+              f.fingerprint === fingerprint
+                ? { ...f, triageAssigneeId: assigneeId || null, triageAssigneeName: assignee?.name ?? null }
+                : f,
+            )
+          : prev,
+      );
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Não foi possível atribuir o responsável.'));
     }
   }
 
@@ -236,7 +279,14 @@ export function ProjectDetailPage() {
                 </thead>
                 <tbody>
                   {findings.map((f) => (
-                    <FindingRow key={f.id} finding={f} onTriage={handleTriage} onNoteSave={handleTriageNote} />
+                    <FindingRow
+                      key={f.id}
+                      finding={f}
+                      orgUsers={orgUsers}
+                      onTriage={handleTriage}
+                      onNoteSave={handleTriageNote}
+                      onAssigneeChange={handleTriageAssignee}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -258,12 +308,16 @@ function scanDuration(s: ScanStatusDto): string {
 
 function FindingRow({
   finding,
+  orgUsers,
   onTriage,
   onNoteSave,
+  onAssigneeChange,
 }: {
   finding: FindingDto;
+  orgUsers: UserSummaryDto[];
   onTriage: (fingerprint: string, status: TriageStatus) => void;
   onNoteSave: (fingerprint: string, note: string) => void;
+  onAssigneeChange: (fingerprint: string, assigneeId: string) => void;
 }) {
   return (
     <tr>
@@ -275,6 +329,7 @@ function FindingRow({
       </td>
       <td>
         <TriageStatusBadge status={finding.triageStatus} />
+        {finding.triageAssigneeName && <div className="muted">→ {finding.triageAssigneeName}</div>}
       </td>
       <td>
         <select
@@ -285,6 +340,18 @@ function FindingRow({
           <option value="FALSE_POSITIVE">Falso positivo</option>
           <option value="ACCEPTED_RISK">Risco aceito</option>
           <option value="FIXED">Corrigido</option>
+        </select>
+        <select
+          value={finding.triageAssigneeId ?? ''}
+          onChange={(e) => onAssigneeChange(finding.fingerprint, e.target.value)}
+          style={{ marginTop: 4, display: 'block', width: '100%' }}
+        >
+          <option value="">— Ninguém —</option>
+          {orgUsers.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.name}
+            </option>
+          ))}
         </select>
         <input
           type="text"

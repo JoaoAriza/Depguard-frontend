@@ -8,6 +8,7 @@ import type {
   ScanStatusDto,
   Severity,
   TriageStatus,
+  UserSummaryDto,
 } from './types';
 
 export async function listProjects(): Promise<ProjectDto[]> {
@@ -65,9 +66,15 @@ export async function listProjectFindings(projectId: string): Promise<FindingDto
 
 export interface TriageInput {
   status: TriageStatus;
-  note?: string;
+  note?: string | null;
+  assigneeId?: string | null;
 }
 
 export async function triageFinding(projectId: string, fingerprint: string, input: TriageInput): Promise<void> {
   await api.post(`/projects/${projectId}/findings/${fingerprint}/triage`, input);
+}
+
+export async function listOrgUsers(): Promise<UserSummaryDto[]> {
+  const { data } = await api.get<UserSummaryDto[]>('/users');
+  return data;
 }

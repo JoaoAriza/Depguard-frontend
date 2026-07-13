@@ -48,6 +48,14 @@ export interface FindingDto {
   detail: Record<string, unknown>;
   triageStatus: TriageStatus;
   triageNote: string | null;
+  triageAssigneeId: string | null;
+  triageAssigneeName: string | null;
+}
+
+export interface UserSummaryDto {
+  id: string;
+  name: string;
+  email: string;
 }
 
 export interface ApiErrorBody {
