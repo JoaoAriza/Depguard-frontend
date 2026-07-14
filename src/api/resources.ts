@@ -78,3 +78,8 @@ export async function listOrgUsers(): Promise<UserSummaryDto[]> {
   const { data } = await api.get<UserSummaryDto[]>('/users');
   return data;
 }
+
+export async function downloadScanPdf(scanId: string): Promise<Blob> {
+  const { data } = await api.get(`/scans/${scanId}/report.pdf`, { responseType: 'blob' });
+  return data;
+}

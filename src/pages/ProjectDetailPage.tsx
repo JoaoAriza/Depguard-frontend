@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  downloadScanPdf,
   getScanStatus,
   listOrgUsers,
   listProjectScans,
@@ -173,6 +174,22 @@ export function ProjectDetailPage() {
     }
   }
 
+  async function handleDownloadPdf(scanId: string) {
+    try {
+      const blob = await downloadScanPdf(scanId);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `depguard-scan-${scanId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Não foi possível baixar o PDF.'));
+    }
+  }
+
   if (!projectId) return null;
 
   const selectedScan = scans?.find((s) => s.id === selectedScanId) ?? null;
@@ -225,6 +242,16 @@ export function ProjectDetailPage() {
                     <button type="button" className="secondary" onClick={() => setSelectedScanId(s.id)}>
                       Ver findings
                     </button>
+                    {s.status === 'DONE' && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        style={{ marginLeft: 8 }}
+                        onClick={() => handleDownloadPdf(s.id)}
+                      >
+                        Baixar PDF
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

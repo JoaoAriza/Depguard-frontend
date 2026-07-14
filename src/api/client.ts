@@ -2,7 +2,7 @@ import axios from 'axios';
 import { tokenStore } from './tokenStore';
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8081/api/v1',
+  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8082/api/v1',
 });
 
 api.interceptors.request.use((config) => {
