@@ -58,6 +58,24 @@ export interface UserSummaryDto {
   email: string;
 }
 
+/**
+ * Condições de fail do projeto (o que bloqueia um PR). Campos ausentes herdam
+ * o default do servidor; `null` explícito desliga a regra.
+ */
+export interface PolicyRules {
+  failOnSecrets?: boolean;
+  failOnSeverity?: Severity | null;
+  failOnKev?: boolean;
+  failOnEpssAbove?: number | null;
+  deniedLicenses?: string[];
+  verifySecrets?: boolean;
+}
+
+export interface PolicyDto {
+  id: string | null;
+  rules: PolicyRules;
+}
+
 export interface ApiErrorBody {
   status: number;
   error: string;

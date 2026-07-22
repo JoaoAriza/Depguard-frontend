@@ -199,7 +199,10 @@ export function ProjectDetailPage() {
       <p className="muted">
         <Link to="/projects">← Projetos</Link>
       </p>
-      <h1>Projeto</h1>
+      <div className="row-between">
+        <h1>Projeto</h1>
+        <Link to={`/projects/${projectId}/policy`}>Política do projeto →</Link>
+      </div>
 
       <div className="card">
         <TriggerScanForm

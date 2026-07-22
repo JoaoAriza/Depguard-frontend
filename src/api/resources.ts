@@ -3,6 +3,8 @@ import type {
   Engine,
   FindingDto,
   FindingType,
+  PolicyDto,
+  PolicyRules,
   ProjectDto,
   ProjectProvider,
   ScanStatusDto,
@@ -81,5 +83,15 @@ export async function listOrgUsers(): Promise<UserSummaryDto[]> {
 
 export async function downloadScanPdf(scanId: string): Promise<Blob> {
   const { data } = await api.get(`/scans/${scanId}/report.pdf`, { responseType: 'blob' });
+  return data;
+}
+
+export async function getPolicy(projectId: string): Promise<PolicyDto> {
+  const { data } = await api.get<PolicyDto>(`/projects/${projectId}/policy`);
+  return data;
+}
+
+export async function updatePolicy(projectId: string, rules: PolicyRules): Promise<PolicyDto> {
+  const { data } = await api.put<PolicyDto>(`/projects/${projectId}/policy`, { rules });
   return data;
 }
