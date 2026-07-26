@@ -5,6 +5,7 @@ export type ScanStatus = 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
 export type FindingType = 'DEPENDENCY_VULN' | 'SECRET';
 export type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';
 export type TriageStatus = 'OPEN' | 'FALSE_POSITIVE' | 'ACCEPTED_RISK' | 'FIXED';
+export type MonitorAlertStatus = 'OPEN' | 'RESOLVED';
 
 export interface UserDto {
   id: string;
@@ -25,7 +26,36 @@ export interface ProjectDto {
   repoUrl: string | null;
   provider: ProjectProvider;
   defaultBranch: string | null;
+  notificationWebhookUrl: string | null;
   createdAt: string;
+}
+
+/** Alerta de CVE-novo do monitoramento contínuo (§7). */
+export interface MonitorAlertDto {
+  id: string;
+  fingerprint: string;
+  osvId: string;
+  cve: string | null;
+  severity: Severity | null;
+  affectedPurl: string;
+  fixedVersion: string | null;
+  epssScore: number | null;
+  kevListed: boolean;
+  status: MonitorAlertStatus;
+  detectedAt: string;
+  resolvedAt: string | null;
+}
+
+/** Resultado de um re-check manual do monitoramento. */
+export interface MonitorRecheckDto {
+  projectId: string;
+  baselineScanId: string;
+  baselineFinishedAt: string | null;
+  componentsChecked: number;
+  currentVulnCount: number;
+  newAlertCount: number;
+  resolvedCount: number;
+  newAlerts: MonitorAlertDto[];
 }
 
 export interface ScanStatusDto {

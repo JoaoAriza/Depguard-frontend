@@ -1,4 +1,4 @@
-import type { ScanStatus, Severity, TriageStatus } from '../api/types';
+import type { MonitorAlertStatus, ScanStatus, Severity, TriageStatus } from '../api/types';
 
 type StatusRole = 'good' | 'warning' | 'serious' | 'critical' | 'neutral';
 
@@ -73,4 +73,23 @@ const TRIAGE_LABEL: Record<TriageStatus, string> = {
 
 export function TriageStatusBadge({ status }: { status: TriageStatus }) {
   return <Badge role={TRIAGE_ROLE[status]} label={TRIAGE_LABEL[status]} />;
+}
+
+const MONITOR_ALERT_ROLE: Record<MonitorAlertStatus, StatusRole> = {
+  OPEN: 'serious',
+  RESOLVED: 'good',
+};
+
+const MONITOR_ALERT_LABEL: Record<MonitorAlertStatus, string> = {
+  OPEN: 'Aberto',
+  RESOLVED: 'Resolvido',
+};
+
+export function MonitorAlertStatusBadge({ status }: { status: MonitorAlertStatus }) {
+  return <Badge role={MONITOR_ALERT_ROLE[status]} label={MONITOR_ALERT_LABEL[status]} />;
+}
+
+/** CISA KEV: explorado ativamente — o sinal de prioridade mais forte do DepGuard. */
+export function KevBadge() {
+  return <Badge role="critical" label="KEV" />;
 }

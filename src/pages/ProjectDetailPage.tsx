@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useParams } from 'react-router-dom';
 import {
   downloadScanPdf,
+  getProject,
   getScanStatus,
   listOrgUsers,
   listProjectScans,
@@ -10,8 +11,9 @@ import {
   triageFinding,
 } from '../api/resources';
 import { extractErrorMessage } from '../api/errors';
-import type { FindingDto, ScanStatusDto, Severity, TriageStatus, UserSummaryDto } from '../api/types';
+import type { FindingDto, ProjectDto, ScanStatusDto, Severity, TriageStatus, UserSummaryDto } from '../api/types';
 import { ScanStatusBadge, SeverityBadge, TriageStatusBadge } from '../components/Badges';
+import { MonitorSection } from '../components/MonitorSection';
 
 const POLL_MS = 2000;
 const SEVERITIES: Severity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'];
@@ -32,6 +34,7 @@ interface SecretDetail {
 
 export function ProjectDetailPage() {
   const { projectId } = useParams<{ projectId: string }>();
+  const [project, setProject] = useState<ProjectDto | null>(null);
   const [scans, setScans] = useState<ScanStatusDto[] | null>(null);
   const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
   const [findings, setFindings] = useState<FindingDto[] | null>(null);
@@ -48,6 +51,15 @@ export function ProjectDetailPage() {
         /* seletor de responsável só fica vazio; não é um erro que trava a página */
       });
   }, []);
+
+  useEffect(() => {
+    if (!projectId) return;
+    getProject(projectId)
+      .then(setProject)
+      .catch(() => {
+        /* nome/webhook só ficam vazios; não trava a página */
+      });
+  }, [projectId]);
 
   const refreshScans = useCallback(async () => {
     if (!projectId) return;
@@ -200,7 +212,7 @@ export function ProjectDetailPage() {
         <Link to="/projects">← Projetos</Link>
       </p>
       <div className="row-between">
-        <h1>Projeto</h1>
+        <h1>{project?.name ?? 'Projeto'}</h1>
         <Link to={`/projects/${projectId}/policy`}>Política do projeto →</Link>
       </div>
 
@@ -326,6 +338,8 @@ export function ProjectDetailPage() {
       )}
 
       {selectedScan?.status === 'FAILED' && <p className="error-text">Esse scan falhou.</p>}
+
+      <MonitorSection projectId={projectId} initialWebhookUrl={project?.notificationWebhookUrl ?? null} />
     </div>
   );
 }

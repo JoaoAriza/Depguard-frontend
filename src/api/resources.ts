@@ -3,6 +3,8 @@ import type {
   Engine,
   FindingDto,
   FindingType,
+  MonitorAlertDto,
+  MonitorRecheckDto,
   PolicyDto,
   PolicyRules,
   ProjectDto,
@@ -16,6 +18,12 @@ import type {
 export async function listProjects(): Promise<ProjectDto[]> {
   const { data } = await api.get<ProjectDto[]>('/projects');
   return data;
+}
+
+/** Não há GET /projects/{id} no backend; resolve pela lista da org. */
+export async function getProject(projectId: string): Promise<ProjectDto | null> {
+  const projects = await listProjects();
+  return projects.find((p) => p.id === projectId) ?? null;
 }
 
 export interface CreateProjectInput {
@@ -83,6 +91,25 @@ export async function listOrgUsers(): Promise<UserSummaryDto[]> {
 
 export async function downloadScanPdf(scanId: string): Promise<Blob> {
   const { data } = await api.get(`/scans/${scanId}/report.pdf`, { responseType: 'blob' });
+  return data;
+}
+
+export async function listMonitorAlerts(projectId: string): Promise<MonitorAlertDto[]> {
+  const { data } = await api.get<MonitorAlertDto[]>(`/projects/${projectId}/monitor/alerts`);
+  return data;
+}
+
+export async function recheckMonitor(projectId: string): Promise<MonitorRecheckDto> {
+  const { data } = await api.post<MonitorRecheckDto>(`/projects/${projectId}/monitor/recheck`, {});
+  return data;
+}
+
+/** Define (string) ou limpa (null) o webhook de notificação de CVE-novo do projeto. */
+export async function updateNotificationWebhook(
+  projectId: string,
+  webhookUrl: string | null,
+): Promise<ProjectDto> {
+  const { data } = await api.put<ProjectDto>(`/projects/${projectId}/notifications`, { webhookUrl });
   return data;
 }
 
