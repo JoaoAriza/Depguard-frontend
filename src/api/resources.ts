@@ -5,6 +5,7 @@ import type {
   FindingType,
   MonitorAlertDto,
   MonitorRecheckDto,
+  PolicyDecision,
   PolicyDto,
   PolicyRules,
   ProjectDto,
@@ -50,6 +51,15 @@ export async function submitScan(projectId: string, input: SubmitScanInput): Pro
 
 export async function getScanStatus(scanId: string): Promise<ScanStatusDto> {
   const { data } = await api.get<ScanStatusDto>(`/scans/${scanId}`);
+  return data;
+}
+
+/**
+ * Veredito da política para o scan — o mesmo que bloqueia (ou não) um PR, já
+ * aplicando o filtro de triagem (FALSE_POSITIVE/ACCEPTED_RISK não contam).
+ */
+export async function getScanPolicyDecision(scanId: string): Promise<PolicyDecision> {
+  const { data } = await api.get<PolicyDecision>(`/scans/${scanId}/policy-decision`);
   return data;
 }
 

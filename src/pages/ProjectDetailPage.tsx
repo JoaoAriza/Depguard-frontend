@@ -14,6 +14,7 @@ import { extractErrorMessage } from '../api/errors';
 import type { FindingDto, ProjectDto, ScanStatusDto, Severity, TriageStatus, UserSummaryDto } from '../api/types';
 import { ScanStatusBadge, SeverityBadge, TriageStatusBadge } from '../components/Badges';
 import { MonitorSection } from '../components/MonitorSection';
+import { PolicyVerdict } from '../components/PolicyVerdict';
 
 const POLL_MS = 2000;
 const SEVERITIES: Severity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'];
@@ -42,6 +43,9 @@ export function ProjectDetailPage() {
   const [severityFilter, setSeverityFilter] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [orgUsers, setOrgUsers] = useState<UserSummaryDto[]>([]);
+  // Bumpado a cada triagem: o veredito da política desconta triagem, então
+  // precisa re-avaliar quando um finding muda de status.
+  const [policyRefresh, setPolicyRefresh] = useState(0);
   const pollTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -138,6 +142,7 @@ export function ProjectDetailPage() {
       setFindings((prev) =>
         prev ? prev.map((f) => (f.fingerprint === fingerprint ? { ...f, triageStatus: status } : f)) : prev,
       );
+      setPolicyRefresh((n) => n + 1);
     } catch (err) {
       setError(extractErrorMessage(err, 'Não foi possível atualizar a triagem.'));
     }
@@ -279,7 +284,9 @@ export function ProjectDetailPage() {
         <>
           <h2 style={{ marginTop: 24 }}>Findings</h2>
 
-          <div className="stat-row">
+          <PolicyVerdict scanId={selectedScan.id} projectId={projectId} refreshKey={policyRefresh} />
+
+          <div className="stat-row" style={{ marginTop: 16 }}>
             {SEVERITIES.map((sev) => (
               <div className="stat-tile" key={sev}>
                 <div className="value">{severityCounts[sev]}</div>

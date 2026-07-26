@@ -106,6 +106,12 @@ export interface PolicyDto {
   rules: PolicyRules;
 }
 
+/** Veredito da política para um scan: bloqueia? e por quê (motivos legíveis). */
+export interface PolicyDecision {
+  blocking: boolean;
+  reasons: string[];
+}
+
 export interface ApiErrorBody {
   status: number;
   error: string;
